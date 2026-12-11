@@ -1,0 +1,129 @@
+# 需求澄清技能配置
+# 定义问题生成模板、启发式规则与优先级，可按项目类型调整。
+
+# 全局设置
+settings:
+  max_questions: 5              # 单次最多向用户提多少个问题
+  min_request_length: 4         # 请求短于此长度直接执行，不澄清
+  skip_if_explicit: true        # 请求已明确时跳过提问
+
+# 触发动词：请求包含这些词时激活技能
+trigger_verbs:
+  - 实现
+  - 开发
+  - 做一个
+  - 帮我写
+  - 设计
+  - 添加
+  - 修改
+  - 重构
+  - 修复
+  - 优化
+  - 生成
+  - 创建
+
+# 模糊信号词：出现这些词时倾向于提问
+ambiguity_signals:
+  一个: "使用了泛指词'一个'，具体形态未定"
+  类似: "提到了'类似'，但参照对象可能不明确"
+  大概: "使用了'大概'，需求不精确"
+  差不多: "使用了'差不多'，需求不精确"
+  随便: "使用了'随便'，需确认默认偏好"
+  简单: "自称'简单'可能低估复杂度，需确认范围"
+  一下: "语气随意('一下')，需确认期望完成度"
+
+# 问题模板：按 id 索引，clarify.py 中对应生成函数
+question_templates:
+  tech_stack:
+    priority: high
+    description: 技术栈/框架未指定
+  target_env:
+    priority: high
+    description: 运行环境未指定
+  scope:
+    priority: high
+    description: 实现范围边界未明确
+  nonfunctional:
+    priority: medium
+    description: 非功能性需求未提及
+    multiple: true
+  data_format:
+    priority: medium
+    description: 输入输出格式未说明
+  test:
+    priority: low
+    description: 是否需要测试未提及
+  database:
+    priority: medium
+    description: 数据存储方案未指定
+  ui_style:
+    priority: low
+    description: UI 风格未说明
+
+# 关键词词典（供 clarify.py 引用，此处作为可维护的单一事实来源）
+dictionaries:
+  tech_stack:
+    react: React
+    vue: Vue
+    angular: Angular
+    svelte: Svelte
+    python: Python
+    django: Django
+    flask: Flask
+    fastapi: FastAPI
+    node: Node.js
+    go: Go
+    rust: Rust
+    java: Java
+    kotlin: Kotlin
+    swift: Swift
+    typescript: TypeScript
+    javascript: JavaScript
+    tailwind: Tailwind CSS
+    arkts: ArkTS
+    harmonyos: HarmonyOS
+    flutter: Flutter
+    electron: Electron
+
+  environment:
+    web: Web 浏览器
+    浏览器: Web 浏览器
+    桌面: 桌面应用
+    cli: 命令行工具
+    命令行: 命令行工具
+    服务端: 服务端
+    后端: 服务端
+    移动: 移动端
+    android: Android
+    ios: iOS
+    小程序: 小程序
+    鸿蒙: HarmonyOS
+
+  nonfunctional:
+    性能: performance
+    高并发: performance
+    安全: security
+    加密: security
+    鉴权: security
+    兼容: compatibility
+    跨平台: compatibility
+    响应式: responsive
+    国际化: i18n
+    多语言: i18n
+
+# 按项目类型覆盖默认配置（可选）
+project_overrides:
+  frontend:
+    always_ask:
+      - tech_stack
+      - target_env
+      - ui_style
+  backend:
+    always_ask:
+      - tech_stack
+      - target_env
+      - database
+  cli_tool:
+    skip_ask:
+      - ui_style
+      - target_env
